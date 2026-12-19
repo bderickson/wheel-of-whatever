@@ -59,7 +59,7 @@ function setMode(key) {
   document.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === key)));
   $("tagline").textContent = mode.tagline;
   $("edit").hidden = !mode.editable;
-  wheel.hubEmoji = key === "elizabeth" ? "🐶" : "🔥";
+  wheel.hubEmoji = mode.hub || "🎡";
   wheel.angle = rand(0, TAU);
   wheel.setItems(itemsFor(key));
   lastIndex = wheel.indexAt();
@@ -81,7 +81,7 @@ function buildModeButtons() {
 
 function updateStat(msg) {
   if (msg) return ($("stat").textContent = msg);
-  if (modeKey === "elizabeth") {
+  if (mode.rigged) {
     const n = Number(localStorage.getItem("wow:puppies") || 0);
     $("stat").textContent = n ? `Puppies chosen: ${n} out of ${n} spins 🐾` : "";
   } else {
@@ -223,7 +223,7 @@ function reveal(item, { rigged = false, fake = null, kicker = null } = {}) {
   if (rigged) {
     const n = Number(localStorage.getItem("wow:puppies") || 0) + 1;
     localStorage.setItem("wow:puppies", n);
-    $("resultKicker").textContent = kicker || "ELIZABETH WANTS…";
+    $("resultKicker").textContent = kicker || mode.kicker || "THE WHEEL HAS SPOKEN";
     $("resultSub").textContent = pick(PUPPY_LINES);
     confetti($("confetti"), { emoji: ["🐶", "🐾", "🦴"] });
   } else {

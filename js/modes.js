@@ -2,13 +2,16 @@
 // text shows in the result card (falls back to label).
 //
 // `rigged` names the label the wheel will ALWAYS land on.
+// `hub` is the emoji in the middle; `kicker` heads the result card for rigged wins.
 // `editable` lets the user change the slices (saved in localStorage).
 
 export const MODES = {
-  elizabeth: {
-    name: "What Elizabeth Wants",
-    short: "🐶 Elizabeth",
-    tagline: "Spin to discover what Elizabeth truly desires. Results are 100% scientific.",
+  gift: {
+    name: "What Should I Get My Wife?",
+    short: "🎁 Gift for Wife",
+    tagline: "Stuck on a gift? Let the wheel decide what she truly wants. Results are 100% scientific.",
+    hub: "🎁",
+    kicker: "SHE WANTS…",
     rigged: "🐶 Puppy",
     editable: false,
     items: [
@@ -26,6 +29,7 @@ export const MODES = {
   insults: {
     name: "Classroom Insults",
     short: "🔥 Insults",
+    hub: "🔥",
     tagline: "Gentle roasts for deserving students. Teacher-approved, parent-safe.",
     rigged: null,
     editable: true,
@@ -46,7 +50,7 @@ export const MODES = {
   },
 };
 
-export const DEFAULT_MODE = "elizabeth";
+export const DEFAULT_MODE = "gift";
 
 // Puppy-mode result flavor text, picked at random.
 export const PUPPY_LINES = [

@@ -4,7 +4,7 @@ A big, loud, colorful spinny wheel for deciding things. Click it, fling it, or s
 
 ## Modes
 
-- **What Elizabeth Wants** (`#elizabeth`): money, a new car, a tattoo, a beach trip… The wheel always lands on 🐶 **Puppy**. If the spin would land far away, something "fixes" it: the wheel creeps over, whips back the other way, or gets slapped by a giant paw.
+- **What Should I Get My Wife?** (`#gift`): money, a new car, a tattoo, a beach trip… The wheel always lands on 🐶 **Puppy**. If the spin would land far away, something "fixes" it: the wheel creeps over, whips back the other way, or gets slapped by a giant paw.
 - **Classroom Insults** (`#insults`): gentle roasts for deserving students. Hit **✏️ Edit** to change the slices. Edits are saved in your browser.
 
 ## How it works
