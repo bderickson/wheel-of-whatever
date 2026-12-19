@@ -1,8 +1,10 @@
 // Sound (Web Audio, no files) and confetti.
 
+import { store } from "./store.js";
+
 let ac = null;
 export const sound = {
-  muted: localStorage.getItem("wow:muted") === "1",
+  muted: store.get("wow:muted") === "1",
 
   ctx() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -55,7 +57,7 @@ export const sound = {
 
   toggle() {
     this.muted = !this.muted;
-    localStorage.setItem("wow:muted", this.muted ? "1" : "0");
+    store.set("wow:muted", this.muted ? "1" : "0");
     return this.muted;
   },
 };
@@ -64,38 +66,49 @@ export const sound = {
 
 const COLORS = ["#ff3d7f", "#ffd23f", "#00d1b2", "#3a86ff", "#ff8c42", "#8338ec", "#a7e22e"];
 
+// One shared particle list and one animation loop, so overlapping bursts add
+// to each other instead of each loop clearing the other's particles.
+let parts = [];
+let running = false;
+
 export function confetti(canvas, { emoji = [], count = 140 } = {}) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = innerWidth * dpr;
-  canvas.height = innerHeight * dpr;
   const c = canvas.getContext("2d");
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!running) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-  const parts = Array.from({ length: count }, (_, i) => ({
-    x: innerWidth / 2 + (Math.random() - 0.5) * 120,
-    y: innerHeight * 0.45,
-    vx: (Math.random() - 0.5) * 16,
-    vy: -Math.random() * 16 - 6,
-    rot: Math.random() * 6,
-    vr: (Math.random() - 0.5) * 0.4,
-    w: 7 + Math.random() * 7,
-    h: 10 + Math.random() * 8,
-    color: COLORS[i % COLORS.length],
-    emoji: emoji.length && Math.random() < 0.25 ? emoji[i % emoji.length] : null,
-  }));
+  const born = performance.now();
+  for (let i = 0; i < count; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120,
+      y: innerHeight * 0.45,
+      vx: (Math.random() - 0.5) * 16,
+      vy: -Math.random() * 16 - 6,
+      rot: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.4,
+      w: 7 + Math.random() * 7,
+      h: 10 + Math.random() * 8,
+      color: COLORS[i % COLORS.length],
+      emoji: emoji.length && Math.random() < 0.25 ? emoji[i % emoji.length] : null,
+      born,
+    });
+  }
+  if (running) return;
+  running = true;
 
-  const start = performance.now();
   function frame(now) {
     c.clearRect(0, 0, innerWidth, innerHeight);
-    let alive = false;
+    parts = parts.filter((p) => p.y < innerHeight + 40 && now - p.born < 6000);
     for (const p of parts) {
       p.vy += 0.45;
       p.vx *= 0.99;
       p.x += p.vx;
       p.y += p.vy;
       p.rot += p.vr;
-      if (p.y < innerHeight + 40) alive = true;
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.rot);
@@ -108,8 +121,8 @@ export function confetti(canvas, { emoji = [], count = 140 } = {}) {
       }
       c.restore();
     }
-    if (alive && now - start < 6000) requestAnimationFrame(frame);
-    else c.clearRect(0, 0, innerWidth, innerHeight);
+    if (parts.length) requestAnimationFrame(frame);
+    else running = false;
   }
   requestAnimationFrame(frame);
 }

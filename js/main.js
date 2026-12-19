@@ -1,6 +1,7 @@
 import { MODES, DEFAULT_MODE, PUPPY_LINES } from "./modes.js";
 import { Wheel, mod } from "./wheel.js";
 import { sound, confetti } from "./fx.js";
+import { store } from "./store.js";
 
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
@@ -33,6 +34,7 @@ let dragging = false;
 let lastPointerAngle = 0;
 let moved = 0;
 let samples = [];
+let activePointer = null; // ignore extra fingers while one is dragging
 
 // ---------------------------------------------------------------------------
 // Modes & slices
@@ -40,7 +42,7 @@ let samples = [];
 function itemsFor(key) {
   const m = MODES[key];
   if (m.editable) {
-    const saved = localStorage.getItem(`wow:items:${key}`);
+    const saved = store.get(`wow:items:${key}`);
     if (saved) {
       try {
         const items = JSON.parse(saved);
@@ -82,7 +84,7 @@ function buildModeButtons() {
 function updateStat(msg) {
   if (msg) return ($("stat").textContent = msg);
   if (mode.rigged) {
-    const n = Number(localStorage.getItem("wow:puppies") || 0);
+    const n = Number(store.get("wow:puppies") || 0);
     $("stat").textContent = n ? `Puppies chosen: ${n} out of ${n} spins 🐾` : "";
   } else {
     $("stat").textContent = "";
@@ -132,7 +134,7 @@ async function spin(speed) {
   if (wheel.spinning) return;
   hideResult();
   wheel.spinning = true;
-  $("spin").disabled = true;
+  $("spin").disabled = $("edit").disabled = true;
   updateStat(" ");
 
   const dir = Math.sign(speed) || 1;
@@ -149,7 +151,7 @@ async function spin(speed) {
     }
   } finally {
     wheel.spinning = false;
-    $("spin").disabled = false;
+    $("spin").disabled = $("edit").disabled = false;
   }
 }
 
@@ -215,14 +217,15 @@ async function riggedSpin(v, start, naturalEnd, naturalIdx) {
 // Result card
 
 function reveal(item, { rigged = false, fake = null, kicker = null } = {}) {
+  $("result").inert = false; // before writing, so screen readers announce the result
   const text = item.text || item.label;
   $("resultFake").textContent = fake ? fake.label : "";
   $("resultMain").textContent = rigged ? `🐶 ${text}! 🐶` : text;
   $("resultMain").classList.toggle("long", text.length > 24);
 
   if (rigged) {
-    const n = Number(localStorage.getItem("wow:puppies") || 0) + 1;
-    localStorage.setItem("wow:puppies", n);
+    const n = Number(store.get("wow:puppies") || 0) + 1;
+    store.set("wow:puppies", n);
     $("resultKicker").textContent = kicker || mode.kicker || "THE WHEEL HAS SPOKEN";
     $("resultSub").textContent = pick(PUPPY_LINES);
     confetti($("confetti"), { emoji: ["🐶", "🐾", "🦴"] });
@@ -238,7 +241,12 @@ function reveal(item, { rigged = false, fake = null, kicker = null } = {}) {
 }
 
 function hideResult() {
-  $("result").classList.remove("show");
+  const r = $("result");
+  if (!r.classList.contains("show")) return;
+  const hadFocus = r.contains(document.activeElement);
+  r.classList.remove("show");
+  r.inert = true; // out of the Tab order and the accessibility tree
+  if (hadFocus) $("spin").focus({ preventScroll: true });
 }
 
 $("result").addEventListener("click", (e) => {
@@ -255,8 +263,9 @@ function pointerAngle(e) {
 }
 
 wheel.canvas.addEventListener("pointerdown", (e) => {
-  if (wheel.spinning) return;
+  if (wheel.spinning || dragging) return;
   dragging = true;
+  activePointer = e.pointerId;
   moved = 0;
   samples = [{ t: performance.now(), a: wheel.angle }];
   lastPointerAngle = pointerAngle(e);
@@ -266,7 +275,7 @@ wheel.canvas.addEventListener("pointerdown", (e) => {
 });
 
 wheel.canvas.addEventListener("pointermove", (e) => {
-  if (!dragging) return;
+  if (!dragging || e.pointerId !== activePointer) return;
   const a = pointerAngle(e);
   let d = a - lastPointerAngle;
   d = mod(d + Math.PI, TAU) - Math.PI; // unwrap across the ±PI seam
@@ -279,9 +288,10 @@ wheel.canvas.addEventListener("pointermove", (e) => {
   onFrame();
 });
 
-function endDrag() {
-  if (!dragging) return;
+function endDrag(e) {
+  if (!dragging || e.pointerId !== activePointer) return;
   dragging = false;
+  activePointer = null;
   wheel.canvas.classList.remove("grabbing");
   const now = performance.now();
   const first = samples[0];
@@ -304,7 +314,8 @@ $("spin").onclick = () => {
 document.addEventListener("keydown", (e) => {
   if ($("editor").open) return;
   if (e.code === "Space" || e.code === "Enter") {
-    if (document.activeElement?.tagName === "BUTTON" && e.code === "Enter") return;
+    // Let focused buttons/fields handle their own keys (Space presses a button).
+    if (document.activeElement?.matches("button, a, input, textarea, select")) return;
     e.preventDefault();
     spin(rand(18, 30));
   } else if (e.code === "Escape") hideResult();
@@ -328,18 +339,20 @@ $("editorReset").onclick = () => {
   $("editorText").value = toLines(mode.items);
 };
 $("editor").addEventListener("close", () => {
-  if ($("editor").returnValue !== "save") return;
+  if ($("editor").returnValue !== "save" || wheel.spinning) return;
   const items = $("editorText")
     .value.split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const [label, ...rest] = line.split("|");
+      const [rawLabel, ...rest] = line.split("|");
       const text = rest.join("|").trim();
-      return { label: label.trim(), text: text || label.trim() };
-    });
+      const label = rawLabel.trim() || text; // "| some text" → use the text as the label
+      return { label, text: text || label };
+    })
+    .filter((it) => it.label);
   if (items.length < 2) return alert("A wheel needs at least two slices!");
-  localStorage.setItem(`wow:items:${modeKey}`, JSON.stringify(items));
+  store.set(`wow:items:${modeKey}`, JSON.stringify(items));
   wheel.setItems(items);
   lastIndex = wheel.indexAt();
 });
@@ -356,6 +369,20 @@ buildModeButtons();
 setMode(location.hash.slice(1) || DEFAULT_MODE);
 fit();
 addEventListener("resize", fit);
-addEventListener("hashchange", () => setMode(location.hash.slice(1)));
+// Moving between a 1x and 2x screen changes devicePixelRatio without a resize event.
+(function watchDpr() {
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
+    "change",
+    () => {
+      fit();
+      watchDpr();
+    },
+    { once: true },
+  );
+})();
+addEventListener("hashchange", () => {
+  if (wheel.spinning) history.replaceState(null, "", `#${modeKey}`); // no swapping mid-spin
+  else setMode(location.hash.slice(1));
+});
 // Re-draw labels once the web font has loaded.
 document.fonts?.ready.then(() => wheel.setItems(wheel.items));

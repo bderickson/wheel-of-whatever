@@ -1,0 +1,5 @@
+# Not part of the site: dev-only files
+tools/
+README.md
+LICENSE
+.tool-versions

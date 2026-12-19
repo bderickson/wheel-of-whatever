@@ -2,7 +2,9 @@
 
 A big, loud, colorful spinny wheel for deciding things. Click it, fling it, or smash the spacebar.
 
-**Live:** https://wheel.derickson.me
+**▶ Play it: https://wheel.derickson.me**
+
+![Wheel of Whatever](og-image.png)
 
 ## Modes
 
@@ -20,7 +22,9 @@ It's plain HTML, CSS and JavaScript modules, with no build step and no dependenc
 | `js/modes.js` | Wheel modes and their slices. **Edit this to add a mode.** |
 | `js/wheel.js` | Draws the wheel on a `<canvas>` and does the angle math |
 | `js/fx.js` | Sound effects (Web Audio, no audio files) and confetti |
+| `js/store.js` | `localStorage` wrapper that never throws (some browsers block storage) |
 | `js/main.js` | Input (click/drag/fling), spin animation, rigging, result card |
+| `og-image.png` | Link-preview image. Regenerate it from `tools/og-image.html` (instructions inside). |
 
 **The spin:** when you let go, the code picks the landing angle first (`distance = speed / friction`) and then animates there with an ease-out curve. The curve's starting speed matches your flick, so it feels physical. Rigging a spin just means picking a different landing angle.
 
@@ -34,4 +38,8 @@ Then open http://localhost:5173. Any static file server works.
 
 ## Deploy
 
-It's a static site on Vercel, linked to this repo. Pushes to `main` deploy to production, and other branches get preview URLs. The `wheel.derickson.me` DNS record lives in Terraform (`aws_terraform/envs/dns`).
+It's a static site on Vercel, linked to this repo. Pushes to `main` deploy to production, and other branches get preview URLs. The custom domain is a CNAME managed in a separate Terraform repo.
+
+## License
+
+[MIT](LICENSE). Fork it and make your own wheel.

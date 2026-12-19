@@ -335,3 +335,4 @@ dialog::backdrop { background: rgba(26, 11, 59, 0.7); }
 @media (prefers-reduced-motion: reduce) {
   .rays { animation: none; }
 }
+.icon-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
