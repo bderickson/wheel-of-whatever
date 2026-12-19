@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  Template for the social link-preview image (og-image.png, 1200×630).
+  It draws the real wheel with js/wheel.js. To regenerate, from the repo root:
+
+    python3 -m http.server 5173 &
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --hide-scrollbars --window-size=1200,630 --virtual-time-budget=4000 \
+      --screenshot=og-image.png http://localhost:5173/tools/og-image.html
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    html, body { width: 1200px; height: 630px; overflow: hidden; }
+    body { flex-direction: row; justify-content: center; gap: 56px; padding: 0 60px; }
+    .rays { animation: none; }
+    .copy { display: flex; flex-direction: column; gap: 26px; align-items: flex-start; }
+    .logo { font-size: 84px; text-align: left; line-height: 0.95; }
+    .logo span { display: block; margin: 6px 0 10px 0.2em; font-size: 0.4em; transform: rotate(-4deg); }
+    .pitch { font: 700 32px/1.25 var(--body); max-width: 11em; margin: 0; }
+    .chips { display: flex; gap: 12px; }
+    .chips .mode-btn { font-size: 22px; cursor: default; }
+    .stage { margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="copy">
+    <h1 class="logo">Wheel<span>of</span>Whatever</h1>
+    <p class="pitch">A big, loud spinny wheel for deciding things.</p>
+    <div class="chips">
+      <span class="mode-btn" aria-pressed="true">🎁 Gift for Wife</span>
+      <span class="mode-btn">🔥 Insults</span>
+    </div>
+  </div>
+  <div class="stage">
+    <svg class="pointer" viewBox="0 0 60 80" aria-hidden="true">
+      <path d="M30 78 L6 18 A26 26 0 1 1 54 18 Z" />
+      <circle cx="30" cy="26" r="9" />
+    </svg>
+    <canvas id="wheel"></canvas>
+  </div>
+  <script type="module">
+    import { Wheel } from "../js/wheel.js";
+    import { MODES } from "../js/modes.js";
+    const wheel = new Wheel(document.getElementById("wheel"));
+    wheel.hubEmoji = MODES.gift.hub;
+    wheel.items = MODES.gift.items;
+    wheel.angle = 0.35;
+    wheel.resize(500);
+    await document.fonts.ready;
+    wheel.setItems(MODES.gift.items);
+  </script>
+</body>
+</html>
