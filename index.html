@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Wheel of Whatever</title>
+  <meta name="description" content="A big, loud, colorful spinny wheel for deciding things." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="rays" aria-hidden="true"></div>
+
+  <header>
+    <h1 class="logo">Wheel<span>of</span>Whatever</h1>
+    <nav class="modes" id="modes" aria-label="Wheel mode"></nav>
+  </header>
+
+  <main>
+    <p class="tagline" id="tagline"></p>
+
+    <div class="stage" id="stage">
+      <svg class="pointer" id="pointer" viewBox="0 0 60 80" aria-hidden="true">
+        <path d="M30 78 L6 18 A26 26 0 1 1 54 18 Z" />
+        <circle cx="30" cy="26" r="9" />
+      </svg>
+      <canvas id="wheel" aria-label="Spinning wheel. Click, drag, or press space to spin." role="img"></canvas>
+      <div class="paw" id="paw" aria-hidden="true">🐾</div>
+    </div>
+
+    <div class="controls">
+      <button class="spin-btn" id="spin">SPIN!</button>
+      <button class="icon-btn" id="edit" title="Edit slices">✏️ Edit</button>
+      <button class="icon-btn" id="mute" title="Toggle sound">🔊</button>
+    </div>
+
+    <p class="hint">Click it, fling it, or smash the spacebar.</p>
+    <p class="stat" id="stat"></p>
+  </main>
+
+  <div class="result" id="result" role="status" aria-live="polite">
+    <div class="result-card">
+      <div class="result-kicker" id="resultKicker"></div>
+      <div class="result-fake" id="resultFake"></div>
+      <div class="result-main" id="resultMain"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <button class="again-btn" id="again">Again!</button>
+    </div>
+  </div>
+
+  <dialog id="editor">
+    <form method="dialog" class="editor-card">
+      <h2>Edit the slices</h2>
+      <p>One per line. Format: <code>wheel label | full text</code>. The part after the <code>|</code> is optional.</p>
+      <textarea id="editorText" rows="14" spellcheck="false"></textarea>
+      <div class="editor-actions">
+        <button type="button" id="editorReset" class="ghost">Reset to defaults</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="ghost">Cancel</button>
+        <button value="save" id="editorSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
