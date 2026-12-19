@@ -2,6 +2,8 @@
 
 A big, loud, colorful spinny wheel for deciding things. Click it, fling it, or smash the spacebar.
 
+**Live:** https://wheel.derickson.me
+
 ## Modes
 
 - **What Should I Get My Wife?** (`#gift`): money, a new car, a tattoo, a beach trip… The wheel always lands on 🐶 **Puppy**. If the spin would land far away, something "fixes" it: the wheel creeps over, whips back the other way, or gets slapped by a giant paw.
@@ -32,4 +34,4 @@ Then open http://localhost:5173. Any static file server works.
 
 ## Deploy
 
-It's a static site on Vercel. Every push deploys automatically.
+It's a static site on Vercel, linked to this repo. Pushes to `main` deploy to production, and other branches get preview URLs. The `wheel.derickson.me` DNS record lives in Terraform (`aws_terraform/envs/dns`).
